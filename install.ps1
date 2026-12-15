@@ -33,7 +33,9 @@ Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Na
 
 Get-Process NetSwitchTray -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 500
-Start-Process $tray
+# Launch through WMI so the tray app is not tied to this PowerShell window's process tree.
+$launch = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = ('"' + $tray + '"'); CurrentDirectory = $bin }
+if ($null -eq $launch -or $launch.ReturnValue -ne 0) { Start-Process $tray }
 
 Write-Host 'NetSwitch installed and started.' -ForegroundColor Green
 Write-Host "Edit $cfg if your adapter names or Wi-Fi profile are different, then restart the tray app."

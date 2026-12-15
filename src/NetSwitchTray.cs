@@ -33,6 +33,7 @@ class NetSwitchTray
     static System.Windows.Forms.Timer showTimer;
     static System.Windows.Forms.Timer mainTimer;
     static Control uiInvoker;
+    static TrayWatcher trayWatcher;
 
     // ---- state ----
     static bool smartEnabled = true;
@@ -130,6 +131,19 @@ class NetSwitchTray
                     clickPoint = Cursor.Position;
                     TogglePanel();
                 }
+            };
+
+            // Re-register the tray icon automatically if Explorer (the taskbar) restarts.
+            trayWatcher = new TrayWatcher();
+            trayWatcher.TaskbarRestarted += delegate
+            {
+                try
+                {
+                    ni.Visible = false;
+                    ni.Visible = true;
+                    UpdateAll();
+                }
+                catch { }
             };
 
             mainTimer = new System.Windows.Forms.Timer();
@@ -1172,5 +1186,28 @@ class NetPanel : Form
         base.OnDeactivate(e);
         if (!Disposing && Visible)
             HidePanel();
+    }
+}
+
+class TrayWatcher : NativeWindow
+{
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern uint RegisterWindowMessage(string lpString);
+    static readonly uint TaskbarCreatedMsg = RegisterWindowMessage("TaskbarCreated");
+    public event Action TaskbarRestarted;
+
+    public TrayWatcher()
+    {
+        CreateHandle(new CreateParams());
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        base.WndProc(ref m);
+        if (TaskbarCreatedMsg != 0 && m.Msg == (int)TaskbarCreatedMsg)
+        {
+            Action a = TaskbarRestarted;
+            if (a != null) a();
+        }
     }
 }

@@ -141,6 +141,22 @@ It removes the three scheduled tasks, the startup entry, and stops the tray app.
 
 ---
 
+## Troubleshooting / 常见问题
+
+### The tray icon disappeared / 托盘图标不见了
+
+- The installer launches the tray app detached from its own window, and the tray app automatically re-registers its icon if **Explorer (the taskbar) restarts**.
+- If the tray app process itself was terminated (for example, an updater killed the process tree it was started from), simply run `bin\NetSwitchTray.exe` again, or sign out and sign back in. The scheduled tasks (`NetSwitch_WiFi`, `NetSwitch_Ethernet`, `NetSwitch_Toggle`) live in Task Scheduler and are not affected by app updates or terminal closures.
+- If the icon is only hidden in the `^` overflow area, drag it onto the taskbar or enable it in *Settings → Personalization → Taskbar → Other system tray icons*.
+
+### Switching does not seem to take effect / 切换后感觉没生效
+
+- The app changes route priority only; **already-established connections** stay on the old adapter until they reconnect. New connections use the selected adapter immediately — test with a new download/browser tab rather than an existing speed test or download.
+- Make sure both adapters are enabled and `config.ini` names match `ncpa.cpl` exactly.
+- Check `bin\NetSwitch.log` (View log in the panel) for switch timings and errors.
+
+---
+
 ## License / 许可证
 
 [MIT](LICENSE)
